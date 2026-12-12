@@ -23,17 +23,18 @@
         focus.Add("Setter").Property("BorderBrush").Value("{DynamicResource FocusVisualBrush}")
         focus.Add("Setter").Property("BorderThickness").Value("2")
         grid := bar.Add("Grid")
-        grid.Cols("Auto", "*", "Auto")
-        grid.Add("TextBlock").Grid_Column(0).Text(Chr(0xE721)).FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets")
-            .FontSize(14).Foreground("{DynamicResource TextSub}").VerticalAlignment("Center").Margin("0,0,6,0")
-            .IsHitTestVisible("False")
-        boxHost := grid.Add("Grid").Grid_Column(1)
-        boxHost.Add("TextBox").Name("GlobalSearch").Style("{StaticResource RmtSingleLineTextBox}")
+        box := grid.Add("TextBox").Name("GlobalSearch").Style("{StaticResource RmtSingleLineTextBox}")
             .MinWidth(0).MinHeight(0).BorderThickness("0").Background("Transparent")
-            .FocusVisualStyle("{x:Null}").VerticalContentAlignment("Center").Padding("0")
-        boxHost.Add("TextBlock").Name("GlobalSearchHint").Text(GetLang("搜索")).IsHitTestVisible("False")
-            .VerticalAlignment("Center").Foreground("{DynamicResource TextSub}")
-        side := grid.Add("Grid").Grid_Column(2).Margin("4,0,0,0").VerticalAlignment("Center")
+            .FocusVisualStyle("{x:Null}").VerticalContentAlignment("Center").Padding("22,0,32,0")
+            .SetProp("AutomationProperties.Name", GetLang("搜索宏和设置"))
+        ; 整行可输入，外层 GlobalSearchBar 统一画边框和焦点状态。
+        box.Add("TextBox.Template").Add("ControlTemplate").TargetType("TextBox")
+            .Add("Border").Background("{TemplateBinding Background}")
+            .Add("ScrollViewer").Name("PART_ContentHost")
+        grid.Add("TextBlock").Text(Chr(0xE721)).FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets")
+            .FontSize(14).Foreground("{DynamicResource TextSub}").VerticalAlignment("Center").HorizontalAlignment("Left")
+            .IsHitTestVisible("False")
+        side := grid.Add("Grid").HorizontalAlignment("Right").VerticalAlignment("Center")
         side.Add("TextBlock").Name("GlobalSearchKey").Text(disp).IsHitTestVisible("False")
             .FontSize(11).Opacity("0.6").VerticalAlignment("Center").Margin("0,0,2,0")
             .Foreground("{DynamicResource TextMain}").TextTrimming("CharacterEllipsis").MaxWidth("72")
@@ -136,7 +137,7 @@
         try this.ui.Update("GlobalSearch", "SelectionLength", "100000")
     }
 
-    ; 点到快捷键或放大镜时，命中的是外框，输入框不会自己获得焦点。
+    ; 点击外框留白时，也把焦点交给搜索框。
     OnGlobalSearchBarDown(*) {
         this._globalSearchLive := true
         this._FocusGlobalSearchBox()
@@ -222,7 +223,6 @@
         u := []
         u.Push({ControlName: "GlobalSearchDrop", PropertyName: "Visibility", Value: "Collapsed"})
         u.Push({ControlName: "GlobalSearch", PropertyName: "Text", Value: ""})
-        u.Push({ControlName: "GlobalSearchHint", PropertyName: "Visibility", Value: "Visible"})
         u.Push({ControlName: "GlobalSearchKey", PropertyName: "Visibility", Value: this._GlobalSearchKeyVisibility(false)})
         u.Push({ControlName: "GlobalSearchClear", PropertyName: "Visibility", Value: "Collapsed"})
         if (focused == "True")
@@ -297,7 +297,6 @@
         this._globalSearchHits := typing ? this._CollectGlobalSearch(q) : []
         this._globalSearchSel := this._globalSearchHits.Length ? 1 : 0
         u := []
-        u.Push({ControlName: "GlobalSearchHint", PropertyName: "Visibility", Value: typing ? "Collapsed" : "Visible"})
         u.Push({ControlName: "GlobalSearchKey", PropertyName: "Visibility", Value: this._GlobalSearchKeyVisibility(typing)})
         u.Push({ControlName: "GlobalSearchClear", PropertyName: "Visibility", Value: typing ? "Visible" : "Collapsed"})
         u.Push({ControlName: "GlobalSearchList", PropertyName: "ClearItems", Value: ""})

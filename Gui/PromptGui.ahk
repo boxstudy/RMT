@@ -79,7 +79,7 @@ class PromptGui {
 
         this.AddPair(body, &left, &right)
         this.AddField(left, "AudioMode", "音频类型", ["系统提示音", "系统语音", "自定义音频"])
-        this.AddField(left, "TipMode", "内容类型", ["文本", "图片"])
+        this.AddField(left, "TipMode", "内容对象", ["文本", "图片"])
         this.AddField(left, "PasteMode", "操作", ["文本", "图片", "关闭", "关闭所有"])
         this.AddField(left, "RegionMode", "操作", ["显示", "关闭"])
         this.AddField(left, "FlashMode", "显示屏", ["主屏", "副屏", "所有屏", "自定义"])
@@ -124,16 +124,16 @@ class PromptGui {
         this.AddField(body, "Text", "提示内容", , "multiline")
         vars := this.AddField(body, "Vars", "变量数组", , "tools")
         vars.Cols("90", "*", "Auto", "Auto")
-        kind := vars.Add("ComboBox").Name("InsertKind").SelectedIndex(0).MinHeight(28)
+        kind := CmdEditorForm.Combo(vars, "InsertKind").SelectedIndex(0)
         for label in ["变量", "数组"]
             kind.Add("ComboBoxItem").Content(GetLang(label))
-        names := vars.Add("ComboBox").Grid_Column(1).Name("InsertValue").SelectedIndex(0).MinHeight(28).Margin("8,0,0,0")
+        names := CmdEditorForm.Combo(vars, "InsertValue").Grid_Column(1).SelectedIndex(0).Margin("8,0,0,0")
         for name in GetGuiVarArr("all") {
             if (name != "")
                 names.Add("ComboBoxItem").Content(name)
         }
-        CmdEditorForm.TextButton(vars, "AddName", "追加名").Grid_Column(2).MinWidth(70).Margin("8,0,0,0")
-        CmdEditorForm.TextButton(vars, "AddValue", "追加值").Grid_Column(3).MinWidth(70).Margin("8,0,0,0")
+        CmdEditorForm.TextButton(vars, "AddName", "追加名").Grid_Column(2).Height(28).MinHeight(28).MinWidth(70).Margin("8,0,0,0")
+        CmdEditorForm.TextButton(vars, "AddValue", "追加值").Grid_Column(3).Height(28).MinHeight(28).MinWidth(70).Margin("8,0,0,0")
 
         buttons := main.Add("StackPanel").Grid_Row(2).VerticalAlignment("Center").HorizontalAlignment("Center")
         AddCmdOkBtn(buttons)
@@ -201,32 +201,29 @@ class PromptGui {
         area := body.Add("Grid").Name("RegionFields").Margin("0")
             .HorizontalAlignment("Left").Visibility(this.PickMode(this.data) == "area" ? "Visible" : "Collapsed")
         inputWidth := this.PairedInputWidth()
-        area.Rows("36", "36").Cols("Auto", 6, inputWidth, PromptGui.PairGap, inputWidth)
+        area.Rows(32, 32).Cols(this.LabelColumnWidth(), inputWidth, 8, inputWidth)
         button := area.Add("Button").Name("BtnPreviewArea").Grid_RowSpan(2).Tag("0")
             .Focusable("False").Cursor("Hand").ToolTip(GetLang("框选范围预览"))
             .HorizontalContentAlignment("Stretch").VerticalContentAlignment("Stretch")
             .Background("{DynamicResource ControlBg}").BorderBrush("{DynamicResource ControlBorder}").BorderThickness(1)
-        button.InjectResources(ScreenAreaPreview.ButtonStyle())
+        button.InjectResources(ScreenAreaPreview.ButtonStyle(true))
+        button.Width("Auto").HorizontalAlignment("Stretch").VerticalAlignment("Stretch")
+            .Margin("-7,0,4,0").SnapsToDevicePixels("True").UseLayoutRounding("True")
         labels := button.Add("Grid").Rows("*", "*")
-        CmdEditorForm.Label(labels, "起始坐标").Name("RegionStartLabel").VerticalAlignment("Center")
+        CmdEditorForm.Label(labels, "起始坐标").Name("RegionStartLabel").VerticalAlignment("Center").HorizontalAlignment("Left")
             .Foreground("{DynamicResource TextMain}").IsHitTestVisible("False")
-        CmdEditorForm.Label(labels, "终止坐标").Name("RegionEndLabel").Grid_Row(1).VerticalAlignment("Center")
+        CmdEditorForm.Label(labels, "终止坐标").Name("RegionEndLabel").Grid_Row(1).VerticalAlignment("Center").HorizontalAlignment("Left")
             .Foreground("{DynamicResource TextMain}").IsHitTestVisible("False")
-        for field in [["RegionStartX", 0, 2, "起始X"], ["RegionStartY", 0, 4, "起始Y"]
-            , ["RegionEndX", 1, 2, "终止X"], ["RegionEndY", 1, 4, "终止Y"]] {
-            area.Add("TextBox").Name(field[1]).Grid_Row(field[2]).Grid_Column(field[3])
-                .Style("{StaticResource RmtSingleLineTextBox}")
-                .Margin("0,2").Padding("1.5,2")
-                .Background("{DynamicResource InputBg}").Foreground("{DynamicResource InputText}")
-                .BorderBrush("{DynamicResource InputStroke}")
-        }
+        for field in [["RegionStartX", 0, 1], ["RegionStartY", 0, 3]
+            , ["RegionEndX", 1, 1], ["RegionEndY", 1, 3]]
+            CmdEditorForm.TextBox(area, field[1]).Grid_Row(field[2]).Grid_Column(field[3])
     }
 
     RegionEnd(data, axis, size) => data.%"EndPos" axis%
 
     AddField(body, name, label, options := [], kind := "", labelTip := "") {
         this.fields[name] := {label: label, options: options, kind: kind}
-        ; 单行字段 Height=36，与输入/输出动态行同间隔；Collapsed 时整行收掉。
+        ; 与搜索表单一致，单行控件高 28 DIP，行高 32 DIP。
         row := body.Add("Grid").Name("Row" name)
         row.Visibility(this.FieldVisible(name, this.data) ? "Visible" : "Collapsed")
         caption := CmdEditorForm.Label(row, this.FieldCaption(name, this.data)).Name("Label" name)
@@ -234,10 +231,10 @@ class PromptGui {
             caption.ToolTip(labelTip)
         if (kind == "multiline") {
             row.Margin("0,0,0,8").Rows("Auto", "Auto")
-            caption.Margin("0,0,0,4")
+            caption.HorizontalAlignment("Left").Margin("0,0,0,4")
             target := row.Add("Grid").Grid_Row(1)
         } else {
-            row.Height(36).MinHeight(36).Margin("0")
+            row.Height(32).MinHeight(32)
             row.Cols(this.LabelColumnWidth(), kind == "file" || kind == "tools" ? "*" : CmdEditorForm.FieldWidth)
             caption.TextWrapping("NoWrap").VerticalAlignment("Center").Margin("0")
             target := row.Add("Grid").Grid_Column(1)
@@ -254,35 +251,31 @@ class PromptGui {
                 if (this.data.%name% == value)
                     index := i - 1
             }
-            combo := target.Add("ComboBox").Name(name).MinHeight(28).SelectedIndex(index)
+            combo := CmdEditorForm.Combo(target, name).SelectedIndex(index)
             for value in options
                 combo.Add("ComboBoxItem").Content(this.OptionCaption(name, value))
             return combo
         }
         if (kind == "file") {
-            target.Cols("*", 80)
-            CmdEditorForm.TextButton(target, "Browse" name, "浏览").Grid_Column(1).Margin("6,0,0,0")
+            target.Cols("*", 6, 28)
+            tip := name == "ImagePath" ? "选择图片" : "选择文件"
+            CmdEditorForm.IconButton(target, "Browse" name, 0xE8E5, tip).Grid_Column(2)
+                .Height(28).MinHeight(28).FontSize(13).SetProp("AutomationProperties.Name", GetLang(tip))
         }
-        ; The TextBox template applies padding twice, so 1.5 aligns the text with the ComboBox content.
-        box := target.Add("TextBox").Name(name).MinHeight(28).Padding("1.5,2").VerticalContentAlignment("Center")
-            .Style("{StaticResource RmtSingleLineTextBox}")
-            .Background("{DynamicResource InputBg}").Foreground("{DynamicResource InputText}")
-            .BorderBrush("{DynamicResource InputStroke}")
-        if (kind == "multiline")
-            box.Style("{StaticResource RmtMultiLineTextBox}").Height(112).Padding("1.5,1,1.5,4").VerticalContentAlignment("Top").AcceptsReturn("True").TextWrapping("Wrap").ScrollViewer_VerticalScrollBarVisibility("Auto")
+        box := CmdEditorForm.TextBox(target, name, kind == "multiline" ? 112 : 28)
         if (name == "Duration" || name == "FlashDuration") {
             unitPadding := Ceil(XAMLHost.GetThemeFontSize()) + 3
             target.Width(this.PairedInputWidth()).HorizontalAlignment("Left")
-            box.Padding("1.5,2," unitPadding ",2")
+            box.Padding("1.5,0," unitPadding ",0")
             target.Add("TextBlock").Name(name "Unit").Text("ms").IsHitTestVisible("False")
-                .HorizontalAlignment("Right").VerticalAlignment("Bottom").Margin("0,0,6,2")
+                .HorizontalAlignment("Right").VerticalAlignment("Center").Margin("0,0,6,0")
                 .Foreground("{DynamicResource TextSub}")
         }
         return box
     }
 
     AddEditableCombo(parent, name, items) {
-        combo := parent.Add("ComboBox").Name(name).MinHeight(28).IsEditable("True").MaxDropDownHeight(260)
+        combo := CmdEditorForm.Combo(parent, name, true).IsTextSearchEnabled("True").MaxDropDownHeight(260)
         for item in items
             CmdEditorForm.ComboItem(combo, item)
         return combo

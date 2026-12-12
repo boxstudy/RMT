@@ -4,6 +4,7 @@ Log/
 /Thread/Update.exe
 Setting/
 OldSetting/
+/SettingOld/
 settings.ini
 .vscode
 /*.code-workspace

@@ -235,8 +235,8 @@ class MainWin {
         ; 根内容铺满窗口。窗口大小由打开尺寸、拉伸和最大化决定；界面缩放只改字号和控件。
         main := XAML_Generator("Grid").Background("{DynamicResource BgColor}")
         main.Rows(titleHeight, "*", "36")
-        ; 左侧栏为全局操作预留 138 DIP 宽度。
-        main.Cols("138", "*")
+        ; 左列随操作栏的缩放宽度布局。
+        main.Cols("Auto", "*")
 
         ; §11 主界面背景图（全局配置；铺满窗口最底层，内容面板未覆盖处可见）
         _bgImg := Trim(MainSoftData.BackImagePath)
@@ -277,7 +277,7 @@ class MainWin {
         this._BuildStatusBar(main)
 
         ; ---- 左操作栏：一整块 L2 卡片包裹搜索/配置/全局操作/底栏。----
-        leftChrome := main.Add("Border").Grid_Row(1).Grid_Column(0)
+        leftChrome := main.Add("Grid").Grid_Row(1).Grid_Column(0).Width(160)
             .Background("{DynamicResource BgColor}")
         leftShell := leftChrome.Add("Border").Margin("8,8,4,8").Padding("8")
             .Background("{DynamicResource ControlBg}").BorderBrush("{DynamicResource ControlBorder}")
@@ -664,7 +664,7 @@ class MainWin {
         appStr := main.ToString()
         tmp := StrReplace(XAML_TEMPLATE, "%CaptionHeight%", titleHeight)
         if (!this.aiAssistOpen)
-            tmp := StrReplace(tmp, "<Window ", '<Window Tag="SidePanelClosed" ', , 1)
+            tmp := StrReplace(tmp, "<Window ", '<Window Tag="SidePanelClosed" ', , , 1)
         tmp := StrReplace(tmp, "%resources%", resStr . RmtTaskbarIdentity.Resources())
         this.ui := XAMLHost(StrReplace(tmp, "%app%", appStr), "", "")
         ; 首次填充含数百条属性，同步提交需等引擎逐条设完（实测 344ms），
