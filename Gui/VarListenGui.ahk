@@ -209,6 +209,9 @@ class VarListenGui {
     }
 
     OnWindowLoad(state, ctrl, event) {
+        try {
+            this.ui.Update("Window", "Icon", RmtPaths.ImageSource(RmtPaths.Image("Soft\rabbit.ico")))
+        }
         XamlWin.OnLoadTheme(this.ui)
         this._ApplyBackgroundTransparency()
         UIMacroScreen.Size(this.ui.wpfHwnd, Max(320, Integer(MainSoftData.VarListenWidth)), Max(320, Integer(MainSoftData.VarListenHeight)))

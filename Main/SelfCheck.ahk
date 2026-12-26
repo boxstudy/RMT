@@ -1380,7 +1380,6 @@ RmtResourceFileGroups() {
         "Arr.png", "Condition.png", "Control.png", "FlowJump.png", "Extract.png", "False.png",
         "HttpRequest.png", "Browser.png", "AiDecision.png", "FileIO.png", "rabbitSleep.ico", "rabbitPause.ico", "If.png", "IfPro.png",
         "Input.png", "Key.png", "Loop.png", "rabbitVariable.ico", "rabbitMacro.ico", "rabbitYolo.ico",
-        "rabbit.png", "rabbitMacro.png", "rabbitRunning.png", "rabbitPause.png", "rabbitSleep.png", "rabbitVariable.png", "rabbitYolo.png",
         "LoopBody.png", "LoopCount.png", "Mouse.png", "MouseCommandBright32.png", "Move.png", "MovePro.png",
         "Operation.png", "Output.png", "Prompt.png", "Run.png", "Search.png",
         "SearchPro.png", "SearchAll.png", "MacroAction.png", "TextOps.png", "True.png",
